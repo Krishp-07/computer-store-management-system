@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Store Management System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #f0f4f8;
+      --bg2: #ffffff;
+      --bg3: #f7f9fc;
+      --border: #dde3ec;
+      --border2: #c8d2e0;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --accent-hover: #1d4ed8;
+      --green: #059669;
+      --green-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      --card: #ffffff;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, .1);
+      --radius: 10px;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: flex;
+      height: 100vh
+    }
+
+    .sidebar {
+      width: 230px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, .04)
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .topbar {
+      height: 56px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      flex-shrink: 0
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px
+    }
+
+    /* ── SIDEBAR ── */
+    .logo {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, .3)
+    }
+
+    .logo h1 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3
+    }
+
+    .logo p {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    nav {
+      padding: 10px 8px;
+      flex: 1;
+      overflow-y: auto
+    }
+
+    .nav-section {
+      margin-bottom: 18px
+    }
+
+    .nav-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 10px;
+      margin-bottom: 4px
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--text2);
+      font-size: 12.5px;
+      font-weight: 500
+    }
+
+    .nav-item:hover {
+      background: var(--bg3);
+      color: var(--text)
+    }
+
+    .nav-item.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    .nav-item .icon {
+      font-size: 14px;
+      width: 18px;
+      text-align: center
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 20px
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border)
+    }
+
+    .db-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text2)
+    }
+
+    .db-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    /* ── TOPBAR ── */
+    .page-title {
+      font-size: 17px;
+      font-weight: 800;
+      flex: 1;
+      color: var(--text)
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all .15s
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, .3)
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px)
+    }
+
+    .btn-ghost {
+      background: var(--bg3);
+      color: var(--text2);
+      border: 1px solid var(--border)
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border2);
+      background: #eef2f7
+    }
+
+    .btn-danger {
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid #fecaca
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2
+    }
+
+    .btn-success {
+      background: var(--green-light);
+      color: var(--green);
+      border: 1px solid #a7f3d0
+    }
+
+    .btn-success:hover {
+      background: #d1fae5
+    }
+
+    .btn-view {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid #bfdbfe
+    }
+
+    .btn-view:hover {
+      background: #dbeafe
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11px
+    }
+
+    /* ── STAT CARDS ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow)
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 10px 10px 0 0
+    }
+
+    .stat-card.blue::before {
+      background: linear-gradient(90deg, #2563eb, #06b6d4)
+    }
+
+    .stat-card.green::before {
+      background: linear-gradient(90deg, #059669, #10b981)
+    }
+
+    .stat-card.amber::before {
+      background: linear-gradient(90deg, #d97706, #f59e0b)
+    }
+
+    .stat-card.red::before {
+      background: var(--red)
+    }
+
+    .stat-card.purple::before {
+      background: linear-gradient(90deg, #7c3aed, #a855f7)
+    }
+
+    .stat-icon {
+      font-size: 20px;
+      margin-bottom: 8px
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      margin-bottom: 3px
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text)
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 3px;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    /* ── TABLE CARD ── */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow)
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3)
+    }
+
+    .table-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    thead th {
+      background: var(--bg3);
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border)
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .1s
+    }
+
+    tbody tr:last-child {
+      border-bottom: none
+    }
+
+    tbody tr:hover {
+      background: #f8fafc
+    }
+
+    td {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--text)
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text2)
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700
+    }
+
+    .badge-blue {
+      background: var(--accent-light);
+      color: var(--accent)
+    }
+
+    .badge-green {
+      background: var(--green-light);
+      color: var(--green)
+    }
+
+    .badge-amber {
+      background: var(--amber-light);
+      color: var(--amber)
+    }
+
+    .badge-red {
+      background: var(--red-light);
+      color: var(--red)
+    }
+
+    .badge-purple {
+      background: var(--purple-light);
+      color: var(--purple)
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px
+    }
+
+    /* ── SEARCH ── */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px
+    }
+
+    .search-box input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 12px;
+      width: 170px;
+      font-family: 'Plus Jakarta Sans', sans-serif
+    }
+
+    .search-box input::placeholder {
+      color: var(--text3)
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .4);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center
+    }
+
+    .modal-overlay.show {
+      display: flex
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      animation: slideIn .2s ease
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3)
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 17px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      transition: .15s
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: var(--border)
+    }
+
+    .modal-body {
+      padding: 22px
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg3)
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .form-group.full {
+      grid-column: 1/-1
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text2);
+      letter-spacing: .3px
+    }
+
+    input,
+    select,
+    textarea {
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      outline: none;
+      transition: border .15s
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff
+    }
+
+    select option {
+      background: #fff
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px
+    }
+
+    /* ── BILL PREVIEW ── */
+    .bill-preview {
+      background: var(--accent-light);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px
+    }
+
+    .bill-preview h3 {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent)
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 12px;
+      border-bottom: 1px solid #dbeafe
+    }
+
+    .bill-row:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--green)
+    }
+
+    .bill-row span:first-child {
+      color: var(--text2)
+    }
+
+    /* ── PAGE ── */
+    .page {
+      display: none
+    }
+
+    .page.active {
+      display: block
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--text3);
+      font-size: 13px
+    }
+
+    .empty-icon {
+      font-size: 36px;
+      margin-bottom: 8px
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none
+    }
+
+    .toast-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-size: 12.5px;
+      min-width: 250px;
+      box-shadow: var(--shadow-md);
+      animation: toastIn .25s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .toast-item.success {
+      border-left: 3px solid var(--green)
+    }
+
+    .toast-item.error {
+      border-left: 3px solid var(--red)
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateX(20px)
+      }
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 4px
+    }
+
+    /* ── DASHBOARD ── */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px
+    }
+
+    .stock-bar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 4px;
+      overflow: hidden
+    }
+
+    .stock-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s ease
+    }
+
+    /* ── MONTHLY SALES ── */
+    .ms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .ms-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ms-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ms-controls select,
+    .ms-controls input[type=number] {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      width: auto
+    }
+
+    .ms-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .ms-sum-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow)
+    }
+
+    .ms-sum-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      margin-bottom: 4px
+    }
+
+    .ms-sum-value {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1
+    }
+
+    .ms-sum-sub {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace
+    }
+
+    .profit-bar-wrap {
+      height: 4px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px
+    }
+
+    .profit-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--green);
+      transition: width .5s ease
+    }
+
+    .ms-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text3);
+      font-size: 13px
+    }
+
+    .ms-empty-icon {
+      font-size: 40px;
+      margin-bottom: 10px
+    }
+
+    .channel-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle
+    }
+
+    .channel-dot.online {
+      background: var(--accent)
+    }
+
+    .channel-dot.offline {
+      background: var(--amber)
+    }
+
+    /* ── DETAIL MODAL ── */
+    .detail-modal {
+      width: 600px
+    }
+
+    .detail-hero {
+      background: linear-gradient(135deg, var(--accent-light), var(--bg3));
+      border-bottom: 1px solid var(--border);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .detail-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0
+    }
+
+    .detail-avatar.blue {
+      background: var(--accent-light);
+      border: 1.5px solid #bfdbfe
+    }
+
+    .detail-avatar.green {
+      background: var(--green-light);
+      border: 1.5px solid #a7f3d0
+    }
+
+    .detail-avatar.amber {
+      background: var(--amber-light);
+      border: 1.5px solid #fde68a
+    }
+
+    .detail-avatar.purple {
+      background: var(--purple-light);
+      border: 1.5px solid #ddd6fe
+    }
+
+    .detail-hero-info h3 {
+      font-size: 18px;
+      font-weight: 700
+    }
+
+    .detail-hero-info p {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px
+    }
+
+    .detail-hero-badges {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+      flex-wrap: wrap
+    }
+
+    .detail-sections {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px
+    }
+
+    .detail-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--border)
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0
+    }
+
+    .detail-field {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .detail-field:nth-last-child(-n+2) {
+      border-bottom: none
+    }
+
+    .detail-field.full {
+      grid-column: 1/-1
+    }
+
+    .detail-field-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      margin-bottom: 2px
+    }
+
+    .detail-field-value {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .detail-field-value.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent)
+    }
+
+    .detail-bill-box {
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 14px
+    }
+
+    .detail-bill-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .detail-bill-line:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding-top: 9px
+    }
+
+    .detail-bill-line span:first-child {
+      color: var(--text2)
+    }
+
+    .detail-bill-total {
+      color: var(--green)
+    }
+
+    .detail-history {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 180px;
+      overflow-y: auto
+    }
+
+    .detail-history-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px
+    }
+
+    .detail-history-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .detail-history-dot.green {
+      background: var(--green)
+    }
+
+    .detail-history-dot.amber {
+      background: var(--amber)
+    }
+
+    .detail-history-dot.blue {
+      background: var(--accent)
+    }
+
+    .detail-history-info {
+      flex: 1
+    }
+
+    .detail-history-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 600
+    }
+
+    /* ── VIEW ALL TABLES PAGE ── */
+    .table-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px
+    }
+
+    .table-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg2);
+      color: var(--text2);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all .15s;
+      font-family: 'Plus Jakarta Sans', sans-serif
+    }
+
+    .table-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light)
+    }
+
+    .table-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff
+    }
+
+    .table-btn .tbl-count {
+      background: rgba(255, 255, 255, .25);
+      border-radius: 20px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700
+    }
+
+    .table-btn:not(.active) .tbl-count {
+      background: var(--bg3);
+      color: var(--text3)
+    }
+
+    .view-table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow)
+    }
+
+    .view-table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3)
+    }
+
+    .view-table-info {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .view-table-title {
+      font-size: 15px;
+      font-weight: 700
+    }
+
+    .view-table-subtitle {
+      font-size: 11px;
+      color: var(--text3)
+    }
+
+    .row-count-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    /* ── ADMIN LOGIN SCREEN ── */
+    #admin-login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a6e 50%, #1d4ed8 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    #admin-login-screen.hidden {
+      display: none !important;
+    }
+
+    .admin-login-box {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+      width: 400px;
+      max-width: calc(100vw - 32px);
+      padding: 40px;
+      position: relative;
+    }
+
+    .admin-login-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .admin-login-logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, .4);
+    }
+
+    .admin-login-logo h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .admin-login-logo p {
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 1px;
+    }
+
+    .admin-login-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .admin-login-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 26px;
+    }
+
+    .al-group {
+      margin-bottom: 16px;
+    }
+
+    .al-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-bottom: 6px;
+    }
+
+    .al-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #dde3ec;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #f7f9fc;
+      outline: none;
+      transition: all .15s;
+    }
+
+    .al-input:focus {
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+
+    .al-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #dc2626;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .al-error.show {
+      display: flex;
+    }
+
+    .al-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, .35);
+    }
+
+    .al-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, .45);
+    }
+
+    .al-btn:active {
+      transform: translateY(0);
+    }
+
+    .al-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .al-footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* ── TOP PRODUCTS TOGGLE ── */
+    .tp-toggle {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tp-toggle-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+
+    .tp-toggle-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tp-toggle-btn:hover:not(.active) {
+      background: var(--bg);
+      border-color: var(--border2);
+    }
+
+    .tp-month-picker {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--accent-light);
+      border: 1px solid rgba(37, 99, 235, .2);
+      border-radius: 8px;
+    }
+
+    .tp-month-picker.show {
+      display: flex;
+    }
+
+    .tp-month-picker select {
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tp-month-picker select:focus {
+      border-color: var(--accent);
+    }
+
+    .tp-apply-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .tp-apply-btn:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ ADMIN LOGIN SCREEN ══ -->
+  <div id="admin-login-screen">
+    <div class="admin-login-box">
+      <div class="admin-login-logo">
+        <div class="admin-login-logo-icon">🖥</div>
+        <div>
+          <h1>CompStore</h1>
+          <p>MANAGEMENT SYSTEM</p>
+        </div>
+      </div>
+      <h2 class="admin-login-title">Admin Login</h2>
+      <p class="admin-login-sub">Enter your credentials to access the admin panel.</p>
+
+      <div class="al-group">
+        <label class="al-label" for="al-username">👤 Username</label>
+        <input class="al-input" type="text" id="al-username" placeholder="Enter admin username"
+          autocomplete="username" />
+      </div>
+      <div class="al-group">
+        <label class="al-label" for="al-password">🔑 Password</label>
+        <input class="al-input" type="password" id="al-password" placeholder="Enter password"
+          autocomplete="current-password" />
+      </div>
+
+      <div class="al-error" id="al-error">
+        <span>❌</span><span id="al-error-msg">Incorrect username or password. Please try again.</span>
+      </div>
+
+      <button class="al-btn" id="al-btn" onclick="adminLogin()">
+        <span id="al-btn-text">🔐 Sign In to Admin Panel</span>
+      </button>
+
+      <p class="al-footer">🔒 Authorised personnel only</p>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🖥</div>
+        <h1>CompStore<br>Management</h1>
+        <p>v2.0 · DBMS Project</p>
+      </div>
+      <nav>
+        <div class="nav-section">
+          <div class="nav-label">Overview</div>
+          <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span>Dashboard</div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">View Data</div>
+          <div class="nav-item" onclick="showPage('view-tables',this)"><span class="icon">🗃️</span>View All Tables
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Inventory</div>
+          <div class="nav-item" onclick="showPage('products',this)"><span class="icon">💻</span>Products</div>
+          <div class="nav-item" onclick="showPage('stock',this)"><span class="icon">📦</span>Stock<span
+              class="nav-badge" id="low-stock-badge" style="display:none">!</span></div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Supply Chain</div>
+          <div class="nav-item" onclick="showPage('suppliers',this)"><span class="icon">🏭</span>Suppliers</div>
+          <div class="nav-item" onclick="showPage('purchases',this)"><span class="icon">🛒</span>Purchases</div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Customers</div>
+          <div class="nav-item" onclick="showPage('retail',this)"><span class="icon">👤</span>Retail Customers</div>
+          <div class="nav-item" onclick="showPage('wholesale',this)"><span class="icon">🏢</span>Wholesale Customers
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Sales & Billing</div>
+          <div class="nav-item" onclick="showPage('online-sales',this)"><span class="icon">🌐</span>Online Sales</div>
+          <div class="nav-item" onclick="showPage('offline-sales',this)"><span class="icon">🏬</span>Offline Sales</div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="db-status"><span class="db-dot"></span>MySQL · computer_store_db</div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main">
+      <div class="topbar">
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </div>
+      <div class="content">
+        <div id="toast"></div>
+
+        <!-- ══ DASHBOARD ══ -->
+        <div id="page-dashboard" class="page active">
+          <div class="stat-grid">
+            <div class="stat-card blue">
+              <div class="stat-icon">🏭</div>
+              <div class="stat-label">Suppliers</div>
+              <div class="stat-value" id="ds-suppliers">—</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon">💻</div>
+              <div class="stat-label">Products</div>
+              <div class="stat-value" id="ds-products">—</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-icon">👤</div>
+              <div class="stat-label">Retail Customers</div>
+              <div class="stat-value" id="ds-retail">—</div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon">🏢</div>
+              <div class="stat-label">Wholesale Customers</div>
+              <div class="stat-value" id="ds-wholesale">—</div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card blue">
+              <div class="stat-icon">🌐</div>
+              <div class="stat-label">Online Sales</div>
+              <div class="stat-value" id="ds-online">—</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon">🏬</div>
+              <div class="stat-label">Offline Sales</div>
+              <div class="stat-value" id="ds-offline">—</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-icon">💰</div>
+              <div class="stat-label">Total Revenue</div>
+              <div class="stat-value" id="ds-rrev">—</div>
+              <div class="stat-sub">incl. 18% GST</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon">⚠️</div>
+              <div class="stat-label" style="display:flex;align-items:center;gap:6px;">
+                Low / No Stock
+                <span id="live-dot" title="Live auto-refresh every 10s"
+                  style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite;flex-shrink:0"></span>
+              </div>
+              <div class="stat-value" id="ds-low">—</div>
+              <div class="stat-sub" id="ds-out-wrap"><span id="ds-out">0</span> out of stock</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="table-card">
+              <div class="table-header" style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="table-title">🔥 Top Selling Products</span>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                  <div class="tp-toggle">
+                    <button class="tp-toggle-btn active" id="tp-btn-all" onclick="setTopFilter('all')">All Time</button>
+                    <button class="tp-toggle-btn" id="tp-btn-month" onclick="setTopFilter('month')">This Month</button>
+                    <button class="tp-toggle-btn" id="tp-btn-pick" onclick="setTopFilter('pick')">📅 Pick Month</button>
+                  </div>
+                  <div class="tp-month-picker" id="tp-month-picker">
+                    <select id="tp-sel-month">
+                      <option value="1">January</option>
+                      <option value="2">February</option>
+                      <option value="3">March</option>
+                      <option value="4">April</option>
+                      <option value="5">May</option>
+                      <option value="6">June</option>
+                      <option value="7">July</option>
+                      <option value="8">August</option>
+                      <option value="9">September</option>
+                      <option value="10">October</option>
+                      <option value="11">November</option>
+                      <option value="12">December</option>
+                    </select>
+                    <select id="tp-sel-year"></select>
+                    <button class="tp-apply-btn" onclick="applyTopPick()">Apply</button>
+                  </div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Units Sold</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-top-products"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="table-card">
+              <div class="table-header"><span class="table-title">📦 Stock Overview</span></div>
+              <div style="padding:14px" id="dash-stock-overview"></div>
+            </div>
+          </div>
+
+          <!-- ══ MONTHLY SALES REPORT ══ -->
+          <div style="margin-top:22px">
+            <div class="ms-header">
+              <div class="ms-title">📅 Monthly Sales Report</div>
+              <div class="ms-controls">
+                <select id="ms-month">
+                  <option value="1">January</option>
+                  <option value="2">February</option>
+                  <option value="3">March</option>
+                  <option value="4">April</option>
+                  <option value="5">May</option>
+                  <option value="6">June</option>
+                  <option value="7">July</option>
+                  <option value="8">August</option>
+                  <option value="9">September</option>
+                  <option value="10">October</option>
+                  <option value="11">November</option>
+                  <option value="12">December</option>
+                </select>
+                <input type="number" id="ms-year" value="2026" min="2020" max="2099" style="width:80px" />
+                <button class="btn btn-primary btn-sm" onclick="loadMonthlySales()">🔍 Load</button>
+              </div>
+            </div>
+
+            <!-- Summary strip -->
+            <div class="ms-summary" id="ms-summary" style="display:none">
+              <div class="ms-sum-card" style="border-top:3px solid var(--accent)">
+                <div class="ms-sum-label">Units Sold</div>
+                <div class="ms-sum-value" id="ms-t-units" style="color:var(--accent)">—</div>
+                <div class="ms-sum-sub" id="ms-t-products">— products</div>
+              </div>
+              <div class="ms-sum-card" style="border-top:3px solid var(--green)">
+                <div class="ms-sum-label">Revenue (incl. GST)</div>
+                <div class="ms-sum-value" id="ms-t-rev" style="color:var(--green)">—</div>
+                <div class="ms-sum-sub" id="ms-t-gst">GST: —</div>
+              </div>
+              <div class="ms-sum-card" style="border-top:3px solid var(--amber)">
+                <div class="ms-sum-label">Purchase Cost</div>
+                <div class="ms-sum-value" id="ms-t-cost" style="color:var(--amber)">—</div>
+                <div class="ms-sum-sub">est. cost of goods sold</div>
+              </div>
+              <div class="ms-sum-card" style="border-top:3px solid var(--purple)">
+                <div class="ms-sum-label">Net Profit</div>
+                <div class="ms-sum-value" id="ms-t-profit" style="color:var(--purple)">—</div>
+                <div class="ms-sum-sub" id="ms-t-margin">margin: —%</div>
+              </div>
+            </div>
+
+            <!-- Products table -->
+            <div class="table-card" id="ms-table-card">
+              <div class="table-header" style="justify-content:space-between">
+                <span class="table-title" id="ms-table-title">Select a month and click Load</span>
+                <div style="display:flex;gap:10px;align-items:center;font-size:11px;color:var(--text3)">
+                  <span><span class="channel-dot online"></span>Online</span>
+                  <span><span class="channel-dot offline"></span>Offline</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Product</th>
+                      <th>Brand</th>
+                      <th>Category</th>
+                      <th>Units Sold</th>
+                      <th>Channel</th>
+                      <th>Revenue</th>
+                      <th>GST Paid</th>
+                      <th>Purchase Cost</th>
+                      <th>Net Profit</th>
+                      <th>Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ms-tbody">
+                    <tr>
+                      <td colspan="11" class="ms-empty">
+                        <div class="ms-empty-icon">📅</div>Pick a month above and click Load to see the sales breakdown.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="page-view-tables" class="page">
+          <div class="table-selector" id="table-selector">
+            <button class="table-btn active" onclick="selectTable('supplier',this)">🏭 Supplier <span class="tbl-count"
+                id="cnt-supplier">0</span></button>
+            <button class="table-btn" onclick="selectTable('product',this)">💻 Product <span class="tbl-count"
+                id="cnt-product">0</span></button>
+            <button class="table-btn" onclick="selectTable('stock',this)">📦 Stock <span class="tbl-count"
+                id="cnt-stock">0</span></button>
+            <button class="table-btn" onclick="selectTable('purchase',this)">🛒 Purchase <span class="tbl-count"
+                id="cnt-purchase">0</span></button>
+            <button class="table-btn" onclick="selectTable('retail_customer',this)">👤 Retail Customer <span
+                class="tbl-count" id="cnt-retail_customer">0</span></button>
+            <button class="table-btn" onclick="selectTable('wholesale_customer',this)">🏢 Wholesale Customer <span
+                class="tbl-count" id="cnt-wholesale_customer">0</span></button>
+            <button class="table-btn" onclick="selectTable('online_sales',this)">🌐 Online Sales <span class="tbl-count"
+                id="cnt-online_sales">0</span></button>
+            <button class="table-btn" onclick="selectTable('offline_sales',this)">🏬 Offline Sales <span
+                class="tbl-count" id="cnt-offline_sales">0</span></button>
+            <button class="table-btn" onclick="selectTable('retail_bill',this)">🧾 Retail Bill <span class="tbl-count"
+                id="cnt-retail_bill">0</span></button>
+            <button class="table-btn" onclick="selectTable('wholesale_bill',this)">📑 Wholesale Bill <span
+                class="tbl-count" id="cnt-wholesale_bill">0</span></button>
+          </div>
+          <div class="view-table-wrap">
+            <div class="view-table-header">
+              <div class="view-table-info">
+                <span class="view-table-title" id="vt-title">Supplier</span>
+                <span class="view-table-subtitle" id="vt-subtitle">All records from supplier table</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="row-count-badge" id="vt-count">0 rows</span>
+                <div class="search-box"><span>🔍</span><input id="vt-search" placeholder="Search table…"
+                    oninput="filterViewTable(this.value)" /></div>
+                <button class="btn btn-ghost btn-sm" onclick="refreshViewTable()">↻ Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="vt-table-wrap">
+              <div class="empty">
+                <div class="empty-icon">🗃️</div>Select a table above to view its data
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SUPPLIERS ══ -->
+        <div id="page-suppliers" class="page">
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">All Suppliers</span>
+              <div class="search-box"><span>🔍</span><input placeholder="Search suppliers…"
+                  oninput="filterTable('suppliers-table',this.value)" /></div>
+            </div>
+            <div class="table-wrap">
+              <table id="suppliers-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Company</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PRODUCTS ══ -->
+        <div id="page-products" class="page">
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">All Products</span>
+              <div class="search-box"><span>🔍</span><input placeholder="Search products…"
+                  oninput="filterTable('products-table',this.value)" /></div>
+            </div>
+            <div class="table-wrap">
+              <table id="products-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ STOCK ══ -->
+        <div id="page-stock" class="page">
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">Stock Levels</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Available Qty</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PURCHASES ══ -->
+        <div id="page-purchases" class="page">
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">Purchase Records</span>
+              <div class="search-box"><span>🔍</span><input placeholder="Search…"
+                  oninput="filterTable('purchases-table',this.value)" /></div>
+            </div>
+            <div class="table-wrap">
+              <table id="purchases-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total Cost</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="purchases-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ RETAIL CUSTOMERS ══ -->
+        <div id="page-retail" class="page">
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">Retail Customers</span>
+              <div class="search-box"><span>🔍</span><input placeholder="Search…"
+                  oninput="filterTable('retail-table',this.value)" /></div>
+            </div>
+            <div class="table-wrap">
+              <table id="retail-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="retail-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ WHOLESALE CUSTOMERS ══ -->
+        <div id="page-wholesale" class="page">
+          <div class="table-card">
+            <div class="table-header">
+              <span class="table-title">Wholesale Customers</span>
+              <div class="search-box"><span>🔍</span><input placeholder="Search…"
+                  oninput="filterTable('wholesale-table',this.value)" /></div>
+            </div>
+            <div class="table-wrap">
+              <table id="wholesale-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Business Name</th>
+                    <th>Contact Person</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Discount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="wholesale-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ONLINE SALES ══ -->
+        <div id="page-online-sales" class="page">
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">Online Sales & Retail Bills</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Payment</th>
+                    <th>GST</th>
+                    <th>Total Bill</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="online-sales-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ OFFLINE SALES ══ -->
+        <div id="page-offline-sales" class="page">
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">Offline Sales & Wholesale Bills</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Business</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Payment</th>
+                    <th>Discount</th>
+                    <th>GST</th>
+                    <th>Total Bill</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="offline-sales-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /app -->
+
+  <!-- ════════════════════════════════════════════
+  FORM MODALS
+════════════════════════════════════════════ -->
+
+  <!-- Supplier -->
+  <div class="modal-overlay" id="modal-supplier">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="supplier-modal-title">Add Supplier</h2><button class="modal-close"
+          onclick="closeModal('modal-supplier')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input id="s-name" placeholder="e.g. Rajesh Kumar" /></div>
+          <div class="form-group"><label>Phone *</label><input id="s-phone" placeholder="10-digit number" /></div>
+          <div class="form-group"><label>Email</label><input id="s-email" type="email"
+              placeholder="email@company.com" /></div>
+          <div class="form-group"><label>Company Name *</label><input id="s-company" placeholder="Company Pvt Ltd" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-supplier')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSupplier()">💾 Save Supplier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product -->
+  <div class="modal-overlay" id="modal-product">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="product-modal-title">Add Product</h2><button class="modal-close"
+          onclick="closeModal('modal-product')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full"><label>Product Name *</label><input id="p-name"
+              placeholder="e.g. Core i9 Gaming Desktop" /></div>
+          <div class="form-group"><label>Brand *</label><input id="p-brand" placeholder="e.g. HP, Dell, Asus" /></div>
+          <div class="form-group"><label>Category *</label>
+            <select id="p-category">
+              <option value="">Select category</option>
+              <option>Desktop</option>
+              <option>Laptop</option>
+              <option>Monitor</option>
+              <option>Peripheral</option>
+              <option>Component</option>
+              <option>Storage</option>
+              <option>Accessory</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price (₹) *</label><input id="p-price" type="number" min="1"
+              placeholder="e.g. 45000" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-product')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProduct()">💾 Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase -->
+  <div class="modal-overlay" id="modal-purchase">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Record Purchase</h2><button class="modal-close" onclick="closeModal('modal-purchase')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Supplier *</label><select id="pu-supplier"></select></div>
+          <div class="form-group"><label>Product *</label><select id="pu-product"
+              onchange="updatePurchasePreview()"></select></div>
+          <div class="form-group"><label>Quantity *</label><input id="pu-qty" type="number" min="1" value="1"
+              oninput="updatePurchasePreview()" /></div>
+          <div class="form-group"><label>Purchase Date *</label><input id="pu-date" type="date" /></div>
+        </div>
+        <div class="bill-preview" id="purchase-preview" style="display:none">
+          <h3>📄 Purchase Summary</h3>
+          <div class="bill-row"><span>Product</span><span id="pp-product">—</span></div>
+          <div class="bill-row"><span>Unit Price</span><span id="pp-price">—</span></div>
+          <div class="bill-row"><span>Quantity</span><span id="pp-qty">—</span></div>
+          <div class="bill-row"><span>Total Cost</span><span id="pp-total">—</span></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-purchase')">Cancel</button>
+        <button class="btn btn-primary" onclick="savePurchase()">📦 Record Purchase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retail Customer -->
+  <div class="modal-overlay" id="modal-retail">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="retail-modal-title">Add Retail Customer</h2><button class="modal-close"
+          onclick="closeModal('modal-retail')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input id="rc-name" placeholder="Full name" /></div>
+          <div class="form-group"><label>Phone *</label><input id="rc-phone" placeholder="10-digit number" /></div>
+          <div class="form-group"><label>Email</label><input id="rc-email" type="email"
+              placeholder="email@example.com" /></div>
+          <div class="form-group full"><label>Address</label><textarea id="rc-address"
+              placeholder="Full address…"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-retail')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveRetailCustomer()">💾 Save Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wholesale Customer -->
+  <div class="modal-overlay" id="modal-wholesale">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="wholesale-modal-title">Add Wholesale Customer</h2><button class="modal-close"
+          onclick="closeModal('modal-wholesale')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Business Name *</label><input id="wc-business" placeholder="Company name" />
+          </div>
+          <div class="form-group"><label>Contact Person *</label><input id="wc-contact" placeholder="Person name" />
+          </div>
+          <div class="form-group"><label>Phone *</label><input id="wc-phone" placeholder="10-digit number" /></div>
+          <div class="form-group"><label>Email</label><input id="wc-email" type="email"
+              placeholder="email@business.com" /></div>
+          <div class="form-group"><label>Discount % *</label><input id="wc-discount" type="number" min="0" max="100"
+              step="0.5" placeholder="e.g. 10" /></div>
+          <div class="form-group full"><label>Address</label><textarea id="wc-address"
+              placeholder="Business address…"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-wholesale')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveWholesaleCustomer()">💾 Save Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Sale -->
+  <div class="modal-overlay" id="modal-online-sale">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>New Online Sale</h2><button class="modal-close" onclick="closeModal('modal-online-sale')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Retail Customer *</label><select id="os-customer"></select></div>
+          <div class="form-group"><label>Product *</label><select id="os-product"
+              onchange="updateOnlineBillPreview()"></select></div>
+          <div class="form-group"><label>Quantity *</label><input id="os-qty" type="number" min="1" value="1"
+              oninput="updateOnlineBillPreview()" /></div>
+          <div class="form-group"><label>Sale Date *</label><input id="os-date" type="date" /></div>
+          <div class="form-group full"><label>Payment Method *</label>
+            <select id="os-payment">
+              <option>UPI</option>
+              <option>Credit Card</option>
+              <option>Debit Card</option>
+              <option>Net Banking</option>
+              <option>Cash on Delivery</option>
+            </select>
+          </div>
+        </div>
+        <div class="bill-preview" id="online-bill-preview">
+          <h3>🧾 Retail Bill Preview (18% GST)</h3>
+          <div class="bill-row"><span>Unit Price</span><span id="ob-price">₹0</span></div>
+          <div class="bill-row"><span>Quantity</span><span id="ob-qty">0</span></div>
+          <div class="bill-row"><span>Subtotal</span><span id="ob-sub">₹0</span></div>
+          <div class="bill-row"><span>GST @ 18%</span><span id="ob-gst">₹0</span></div>
+          <div class="bill-row"><span>💰 Total Amount</span><span id="ob-total">₹0</span></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-online-sale')">Cancel</button>
+        <button class="btn btn-success" onclick="saveOnlineSale()">✅ Process Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Sale -->
+  <div class="modal-overlay" id="modal-offline-sale">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>New Offline Sale</h2><button class="modal-close" onclick="closeModal('modal-offline-sale')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Wholesale Customer *</label><select id="wos-customer"
+              onchange="updateOfflineBillPreview()"></select></div>
+          <div class="form-group"><label>Product *</label><select id="wos-product"
+              onchange="updateOfflineBillPreview()"></select></div>
+          <div class="form-group"><label>Quantity *</label><input id="wos-qty" type="number" min="1" value="1"
+              oninput="updateOfflineBillPreview()" /></div>
+          <div class="form-group"><label>Sale Date *</label><input id="wos-date" type="date" /></div>
+          <div class="form-group full"><label>Payment Method *</label>
+            <select id="wos-payment">
+              <option>Bank Transfer</option>
+              <option>Cheque</option>
+              <option>Cash</option>
+              <option>NEFT</option>
+              <option>RTGS</option>
+            </select>
+          </div>
+        </div>
+        <div class="bill-preview" id="offline-bill-preview">
+          <h3>🧾 Wholesale Bill Preview</h3>
+          <div class="bill-row"><span>Unit Price</span><span id="wb-price">₹0</span></div>
+          <div class="bill-row"><span>Quantity</span><span id="wb-qty">0</span></div>
+          <div class="bill-row"><span>Subtotal</span><span id="wb-sub">₹0</span></div>
+          <div class="bill-row"><span>Discount</span><span id="wb-disc" style="color:var(--amber)">₹0</span></div>
+          <div class="bill-row"><span>After Discount</span><span id="wb-after">₹0</span></div>
+          <div class="bill-row"><span>GST @ 18%</span><span id="wb-gst">₹0</span></div>
+          <div class="bill-row"><span>💰 Total Amount</span><span id="wb-total">₹0</span></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('modal-offline-sale')">Cancel</button>
+        <button class="btn btn-success" onclick="saveOfflineSale()">✅ Process Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+  DETAIL VIEW MODALS
+════════════════════════════════════════════ -->
+
+  <!-- Supplier Detail -->
+  <div class="modal-overlay" id="modal-view-supplier">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Supplier Details</h2><button class="modal-close" onclick="closeModal('modal-view-supplier')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar blue">🏭</div>
+        <div class="detail-hero-info">
+          <h3 id="vs-name">—</h3>
+          <p id="vs-company">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-blue" id="vs-id-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Contact Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Phone</div>
+              <div class="detail-field-value mono" id="vs-phone">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Email</div>
+              <div class="detail-field-value" id="vs-email">—</div>
+            </div>
+            <div class="detail-field full">
+              <div class="detail-field-label">Company Name</div>
+              <div class="detail-field-value" id="vs-company2">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Purchase History</div>
+          <ul class="detail-history" id="vs-history"></ul>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-supplier')">Close</button><button class="btn btn-primary" id="vs-edit-btn">✏️
+          Edit</button></div>
+    </div>
+  </div>
+
+  <!-- Product Detail -->
+  <div class="modal-overlay" id="modal-view-product">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Product Details</h2><button class="modal-close" onclick="closeModal('modal-view-product')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar green" id="vp-avatar">💻</div>
+        <div class="detail-hero-info">
+          <h3 id="vp-name">—</h3>
+          <p id="vp-brand-cat">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-blue" id="vp-id-badge">—</span><span class="badge"
+              id="vp-stock-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Product Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Brand</div>
+              <div class="detail-field-value" id="vp-brand">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Category</div>
+              <div class="detail-field-value" id="vp-category">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Unit Price</div>
+              <div class="detail-field-value mono" id="vp-price">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Stock Available</div>
+              <div class="detail-field-value" id="vp-stock">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Price Breakdown (Per Unit)</div>
+          <div class="detail-bill-box">
+            <div class="detail-bill-line"><span>Base Price</span><span id="vpb-price">—</span></div>
+            <div class="detail-bill-line"><span>GST @ 18%</span><span id="vpb-gst">—</span></div>
+            <div class="detail-bill-line"><span class="detail-bill-total">Price incl. GST</span><span
+                class="detail-bill-total" id="vpb-total">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-product')">Close</button><button class="btn btn-primary" id="vp-edit-btn">✏️
+          Edit</button></div>
+    </div>
+  </div>
+
+  <!-- Retail Customer Detail -->
+  <div class="modal-overlay" id="modal-view-retail">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Retail Customer Details</h2><button class="modal-close" onclick="closeModal('modal-view-retail')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar blue">👤</div>
+        <div class="detail-hero-info">
+          <h3 id="vrc-name">—</h3>
+          <p id="vrc-email">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-blue" id="vrc-id-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Personal Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Phone</div>
+              <div class="detail-field-value mono" id="vrc-phone">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Email</div>
+              <div class="detail-field-value" id="vrc-email2">—</div>
+            </div>
+            <div class="detail-field full">
+              <div class="detail-field-label">Address</div>
+              <div class="detail-field-value" id="vrc-address">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Order History</div>
+          <ul class="detail-history" id="vrc-history"></ul>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Customer Summary</div>
+          <div class="detail-bill-box">
+            <div class="detail-bill-line"><span>Total Orders</span><span id="vrc-total-orders">—</span></div>
+            <div class="detail-bill-line"><span>Total GST Paid</span><span id="vrc-total-gst">—</span></div>
+            <div class="detail-bill-line"><span class="detail-bill-total">Total Amount Spent</span><span
+                class="detail-bill-total" id="vrc-total-spent">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-retail')">Close</button><button class="btn btn-primary" id="vrc-edit-btn">✏️
+          Edit</button></div>
+    </div>
+  </div>
+
+  <!-- Wholesale Customer Detail -->
+  <div class="modal-overlay" id="modal-view-wholesale">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Wholesale Customer Details</h2><button class="modal-close"
+          onclick="closeModal('modal-view-wholesale')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar purple">🏢</div>
+        <div class="detail-hero-info">
+          <h3 id="vwc-business">—</h3>
+          <p id="vwc-contact">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-purple" id="vwc-id-badge">—</span><span
+              class="badge badge-amber" id="vwc-discount-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Business Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Contact Person</div>
+              <div class="detail-field-value" id="vwc-person">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Phone</div>
+              <div class="detail-field-value mono" id="vwc-phone">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Email</div>
+              <div class="detail-field-value" id="vwc-email">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Discount</div>
+              <div class="detail-field-value" id="vwc-discount">—</div>
+            </div>
+            <div class="detail-field full">
+              <div class="detail-field-label">Address</div>
+              <div class="detail-field-value" id="vwc-address">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">Account Summary</div>
+          <div class="detail-bill-box">
+            <div class="detail-bill-line"><span>Total Orders</span><span id="vwc-total-orders">—</span></div>
+            <div class="detail-bill-line"><span>Total Discount Earned</span><span id="vwc-total-disc"
+                style="color:var(--amber)">—</span></div>
+            <div class="detail-bill-line"><span class="detail-bill-total">Total Amount Paid</span><span
+                class="detail-bill-total" id="vwc-total-paid">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-wholesale')">Close</button><button class="btn btn-primary"
+          id="vwc-edit-btn">✏️ Edit</button></div>
+    </div>
+  </div>
+
+  <!-- Online Sale Detail -->
+  <div class="modal-overlay" id="modal-view-online-sale">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Online Sale — Retail Bill</h2><button class="modal-close"
+          onclick="closeModal('modal-view-online-sale')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar green">🌐</div>
+        <div class="detail-hero-info">
+          <h3 id="vos-product">—</h3>
+          <p id="vos-customer">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-blue" id="vos-id-badge">—</span><span
+              class="badge badge-green" id="vos-payment-badge">—</span><span class="badge badge-amber"
+              id="vos-date-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Sale Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Customer</div>
+              <div class="detail-field-value" id="vos-cname">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Phone</div>
+              <div class="detail-field-value mono" id="vos-cphone">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Product</div>
+              <div class="detail-field-value" id="vos-pname">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Quantity</div>
+              <div class="detail-field-value mono" id="vos-qty">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Sale Date</div>
+              <div class="detail-field-value mono" id="vos-date">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Payment Method</div>
+              <div class="detail-field-value" id="vos-payment">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">🧾 Bill Breakdown</div>
+          <div class="detail-bill-box">
+            <div class="detail-bill-line"><span>Unit Price</span><span id="vosb-unit">—</span></div>
+            <div class="detail-bill-line"><span>Quantity</span><span id="vosb-qty">—</span></div>
+            <div class="detail-bill-line"><span>Subtotal</span><span id="vosb-sub">—</span></div>
+            <div class="detail-bill-line"><span>GST @ 18%</span><span style="color:var(--amber)" id="vosb-gst">—</span>
+            </div>
+            <div class="detail-bill-line"><span class="detail-bill-total">💰 Total Amount</span><span
+                class="detail-bill-total" id="vosb-total">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-online-sale')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Offline Sale Detail -->
+  <div class="modal-overlay" id="modal-view-offline-sale">
+    <div class="modal detail-modal">
+      <div class="modal-head">
+        <h2>Offline Sale — Wholesale Bill</h2><button class="modal-close"
+          onclick="closeModal('modal-view-offline-sale')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-avatar purple">🏬</div>
+        <div class="detail-hero-info">
+          <h3 id="vofs-product">—</h3>
+          <p id="vofs-business">—</p>
+          <div class="detail-hero-badges"><span class="badge badge-purple" id="vofs-id-badge">—</span><span
+              class="badge badge-amber" id="vofs-date-badge">—</span></div>
+        </div>
+      </div>
+      <div class="detail-sections">
+        <div class="detail-section">
+          <div class="detail-section-title">Sale Information</div>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <div class="detail-field-label">Business</div>
+              <div class="detail-field-value" id="vofs-bname">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Contact Person</div>
+              <div class="detail-field-value" id="vofs-contact">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Product</div>
+              <div class="detail-field-value" id="vofs-pname">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Quantity</div>
+              <div class="detail-field-value mono" id="vofs-qty">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Sale Date</div>
+              <div class="detail-field-value mono" id="vofs-date">—</div>
+            </div>
+            <div class="detail-field">
+              <div class="detail-field-label">Payment</div>
+              <div class="detail-field-value" id="vofs-payment">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">🧾 Bill Breakdown</div>
+          <div class="detail-bill-box">
+            <div class="detail-bill-line"><span>Unit Price</span><span id="vofsb-unit">—</span></div>
+            <div class="detail-bill-line"><span>Quantity</span><span id="vofsb-qty">—</span></div>
+            <div class="detail-bill-line"><span>Subtotal</span><span id="vofsb-sub">—</span></div>
+            <div class="detail-bill-line"><span>Discount</span><span style="color:var(--amber)" id="vofsb-disc">—</span>
+            </div>
+            <div class="detail-bill-line"><span>After Discount</span><span id="vofsb-after">—</span></div>
+            <div class="detail-bill-line"><span>GST @ 18%</span><span style="color:var(--amber)" id="vofsb-gst">—</span>
+            </div>
+            <div class="detail-bill-line"><span class="detail-bill-total">💰 Total Amount</span><span
+                class="detail-bill-total" id="vofsb-total">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost"
+          onclick="closeModal('modal-view-offline-sale')">Close</button></div>
+    </div>
+  </div>
+  <script>
+
+    // ── ADMIN LOGIN ─────────────────────────────────────────────
+    async function adminLogin() {
+      const username = document.getElementById('al-username').value.trim();
+      const password = document.getElementById('al-password').value;
+      const errorEl = document.getElementById('al-error');
+      const errorMsg = document.getElementById('al-error-msg');
+      const btn = document.getElementById('al-btn');
+      const btnText = document.getElementById('al-btn-text');
+
+      if (!username) { showAdminError('Please enter your username.'); document.getElementById('al-username').focus(); return; }
+      if (!password) { showAdminError('Please enter your password.'); document.getElementById('al-password').focus(); return; }
+
+      btn.disabled = true;
+      btnText.textContent = '⏳ Verifying…';
+      errorEl.classList.remove('show');
+
+      try {
+        const res = await fetch(API + '/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          document.getElementById('admin-login-screen').classList.add('hidden');
+          document.getElementById('al-password').value = '';
+        } else {
+          showAdminError(data.error || 'Incorrect username or password. Please try again.');
+          document.getElementById('al-password').value = '';
+          document.getElementById('al-password').focus();
+        }
+      } catch (e) {
+        showAdminError('Cannot connect to server. Is it running on port 3001?');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = '🔐 Sign In to Admin Panel';
+      }
+    }
+
+    function showAdminError(msg) {
+      document.getElementById('al-error-msg').textContent = msg;
+      document.getElementById('al-error').classList.add('show');
+    }
+
+    // Enter key support for admin login
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('al-username').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('al-password').focus(); });
+      document.getElementById('al-password').addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+      document.getElementById('al-username').focus();
+    });
+
+    const API = 'http://localhost:3001/api';
+    let editId = null;
+    let _topFilter = 'all'; // 'all' | 'month' | 'pick'
+    let _topPickMonth = new Date().getMonth() + 1;
+    let _topPickYear = new Date().getFullYear();
+    let isProcessingSale = false;
+    let productsCache = [];
+    let wholesaleCache = [];
+    let currentViewTable = 'supplier';
+    let viewTableData = [];
+
+    // ── HELPERS ──────────────────────────────────────────────────
+    const fmt = v => '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    function set(id, val) { const e = document.getElementById(id); if (e) e.textContent = val; }
+    function toast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      const el = document.createElement('div');
+      el.className = `toast-item ${type}`;
+      el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span>${msg}`;
+      t.appendChild(el);
+      setTimeout(() => { el.style.animation = 'toastOut .3s ease forwards'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      try {
+        const r = await fetch(API + path, opts);
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || d.message || 'Server error');
+        return d;
+      } catch (e) {
+        if (e.message.includes('fetch')) throw new Error('Cannot connect to server. Make sure node server.js is running.');
+        throw e;
+      }
+    }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); editId = null; }
+    function filterTable(tblId, q) {
+      q = q.toLowerCase();
+      document.querySelectorAll(`#${tblId} tbody tr`).forEach(r => r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none');
+    }
+
+    // ── PAGE ROUTING ─────────────────────────────────────────────
+    const pageConfig = {
+      dashboard: { title: 'Dashboard', load: loadDashboard, actions: '' },
+      'view-tables': { title: 'View All Tables', load: loadViewTables, actions: '' },
+      suppliers: { title: 'Suppliers', load: loadSuppliers, actions: `<button class="btn btn-primary" onclick="openAddSupplier()">＋ Add Supplier</button>` },
+      products: { title: 'Products', load: loadProducts, actions: `<button class="btn btn-primary" onclick="openAddProduct()">＋ Add Product</button>` },
+      stock: { title: 'Stock Management', load: loadStock, actions: '' },
+      purchases: { title: 'Purchases', load: loadPurchases, actions: `<button class="btn btn-primary" onclick="openAddPurchase()">＋ Record Purchase</button>` },
+      retail: { title: 'Retail Customers', load: loadRetail, actions: `<button class="btn btn-primary" onclick="openAddRetail()">＋ Add Customer</button>` },
+      wholesale: { title: 'Wholesale Customers', load: loadWholesale, actions: `<button class="btn btn-primary" onclick="openAddWholesale()">＋ Add Customer</button>` },
+      'online-sales': { title: 'Online Sales', load: loadOnlineSales, actions: `<button class="btn btn-success" onclick="openOnlineSale()">＋ New Online Sale</button>` },
+      'offline-sales': { title: 'Offline Sales', load: loadOfflineSales, actions: `<button class="btn btn-success" onclick="openOfflineSale()">＋ New Offline Sale</button>` },
+    };
+    let currentPage = null;
+
+    function showPage(id, navEl) {
+
+      // 🚫 prevent reloading same page again
+      if (currentPage === id) return;
+      currentPage = id;
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById('page-' + id).classList.add('active');
+      if (navEl) navEl.classList.add('active');
+
+      const cfg = pageConfig[id];
+
+      document.getElementById('page-title').textContent = cfg.title;
+      document.getElementById('topbar-actions').innerHTML = cfg.actions;
+
+      // ✅ Only load SAFE data (no POST calls)
+      if (cfg.load) {
+        cfg.load();
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  VIEW ALL TABLES
+    // ════════════════════════════════════════════════════════════
+    const tableMap = {
+      supplier: { api: '/suppliers', label: 'Supplier', icon: '🏭' },
+      product: { api: '/products', label: 'Product', icon: '💻' },
+      stock: { api: '/stock', label: 'Stock', icon: '📦' },
+      purchase: { api: '/purchases', label: 'Purchase', icon: '🛒' },
+      retail_customer: { api: '/retail-customers', label: 'Retail Customer', icon: '👤' },
+      wholesale_customer: { api: '/wholesale-customers', label: 'Wholesale Customer', icon: '🏢' },
+      online_sales: { api: '/online-sales', label: 'Online Sales', icon: '🌐' },
+      offline_sales: { api: '/offline-sales', label: 'Offline Sales', icon: '🏬' },
+      retail_bill: { api: '/online-sales', label: 'Retail Bill', icon: '🧾', billMode: 'retail' },
+      wholesale_bill: { api: '/offline-sales', label: 'Wholesale Bill', icon: '📑', billMode: 'wholesale' },
+    };
+
+    async function loadViewTables() {
+      // Load all counts
+      const keys = Object.keys(tableMap);
+      for (const k of keys) {
+        try {
+          const data = await api(tableMap[k].api);
+          const cnt = document.getElementById('cnt-' + k);
+          if (cnt) cnt.textContent = data.length;
+        } catch (e) { }
+      }
+      // Load first table
+      await selectTable(currentViewTable, document.querySelector('.table-btn.active'));
+    }
+
+    async function selectTable(name, btn) {
+      currentViewTable = name;
+      document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const cfg = tableMap[name];
+      set('vt-title', cfg.icon + ' ' + cfg.label);
+      set('vt-subtitle', 'All records from ' + name + ' table');
+      document.getElementById('vt-search').value = '';
+      const wrap = document.getElementById('vt-table-wrap');
+      wrap.innerHTML = `<div class="empty"><div class="empty-icon">⏳</div>Loading data…</div>`;
+      try {
+        const data = await api(cfg.api);
+        viewTableData = data;
+        set('vt-count', data.length + ' rows');
+        document.getElementById('cnt-' + name) && (document.getElementById('cnt-' + name).textContent = data.length);
+        wrap.innerHTML = renderViewTable(name, data);
+      } catch (e) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-icon">❌</div>${e.message}</div>`;
+      }
+    }
+
+    function renderViewTable(name, data) {
+      if (!data || data.length === 0) return `<div class="empty"><div class="empty-icon">📭</div>No records found</div>`;
+      const cfg = tableMap[name];
+
+      // Define columns per table
+      const cols = {
+        supplier: ['supplier_id', 'name', 'company_name', 'phone', 'email'],
+        product: ['product_id', 'product_name', 'brand', 'category', 'price', 'stock'],
+        stock: ['stock_id', 'product_name', 'brand', 'category', 'available_quantity'],
+        purchase: ['purchase_id', 'purchase_date', 'name', 'product_name', 'quantity', 'price'],
+        retail_customer: ['retail_id', 'name', 'phone', 'email', 'address'],
+        wholesale_customer: ['wholesale_id', 'business_name', 'contact_person', 'phone', 'email', 'discount_percent'],
+        online_sales: ['online_sale_id', 'sale_date', 'customer_name', 'product_name', 'quantity', 'payment_method', 'price', 'total_amount'],
+        offline_sales: ['offline_sale_id', 'sale_date', 'business_name', 'product_name', 'quantity', 'payment_method', 'discount', 'total_amount'],
+        retail_bill: ['bill_id', 'online_sale_id', 'customer_name', 'product_name', 'quantity', 'gst', 'total_amount'],
+        wholesale_bill: ['bill_id', 'offline_sale_id', 'business_name', 'product_name', 'quantity', 'discount', 'gst', 'total_amount'],
+      };
+
+      const headers = {
+        supplier_id: 'ID', name: 'Name', company_name: 'Company', phone: 'Phone', email: 'Email',
+        product_id: 'ID', product_name: 'Product', brand: 'Brand', category: 'Category', price: 'Price', stock: 'Stock',
+        stock_id: 'ID', available_quantity: 'Qty',
+        purchase_id: 'ID', purchase_date: 'Date', quantity: 'Qty',
+        retail_id: 'ID', address: 'Address',
+        wholesale_id: 'ID', business_name: 'Business', contact_person: 'Contact', discount_percent: 'Discount%',
+        online_sale_id: 'Sale ID', sale_date: 'Date', customer_name: 'Customer', payment_method: 'Payment', total_amount: 'Total',
+        offline_sale_id: 'Sale ID', gst: 'GST', discount: 'Discount',
+        bill_id: 'Bill ID', offline_sale_id: 'Sale ID',
+      };
+
+      const money = ['price', 'total_amount', 'gst', 'discount'];
+      const idCols = ['supplier_id', 'product_id', 'stock_id', 'purchase_id', 'retail_id', 'wholesale_id', 'online_sale_id', 'offline_sale_id', 'bill_id'];
+
+      const fieldList = cols[name] || Object.keys(data[0]);
+      let th = fieldList.map(f => `<th>${headers[f] || f.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</th>`).join('');
+      let rows = data.map(r => {
+        let tds = fieldList.map(f => {
+          let v = r[f];
+          if (v === null || v === undefined) return `<td style="color:var(--text3)">—</td>`;
+          if (idCols.includes(f)) return `<td><span class="mono">#${v}</span></td>`;
+          if (money.includes(f)) return `<td><span class="mono" style="color:var(--green);font-weight:600">${fmt(v)}</span></td>`;
+          if (f === 'discount_percent') return `<td><span class="badge badge-amber">${v}%</span></td>`;
+          if (f === 'available_quantity' || f === 'stock') {
+            const cls = v < 5 ? 'badge-red' : v < 10 ? 'badge-amber' : 'badge-green';
+            return `<td><span class="badge ${cls}">${v}</span></td>`;
+          }
+          if (f === 'category') return `<td><span class="badge badge-blue">${v}</span></td>`;
+          if (f === 'payment_method') return `<td><span class="badge badge-purple">${v}</span></td>`;
+          if (f === 'sale_date' || f === 'purchase_date') return `<td><span class="mono">${v}</span></td>`;
+          return `<td>${v}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('');
+
+      return `<table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function filterViewTable(q) {
+      q = q.toLowerCase();
+      const wrap = document.getElementById('vt-table-wrap');
+      wrap.querySelectorAll('tbody tr').forEach(r => r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none');
+    }
+
+    function refreshViewTable() {
+      selectTable(currentViewTable, document.querySelector('.table-btn.active'));
+      toast('Table refreshed');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  DASHBOARD
+    // ════════════════════════════════════════════════════════════
+    async function loadDashboard() {
+      try {
+        const [d, stock] = await Promise.all([api('/dashboard?top=' + _topFilter), api('/stock')]);
+
+        set('ds-suppliers', d.total_suppliers); set('ds-products', d.total_products);
+        set('ds-retail', d.total_retail); set('ds-wholesale', d.total_wholesale);
+        set('ds-online', d.online_sales); set('ds-offline', d.offline_sales);
+
+        const totalRev = parseFloat(d.retail_revenue || 0) + parseFloat(d.wholesale_revenue || 0);
+        set('ds-rrev', fmt(totalRev));
+
+        const lowCount = parseInt(d.low_stock || 0);
+        set('ds-low', lowCount);
+        const badge = document.getElementById('low-stock-badge');
+        badge.style.display = lowCount > 0 ? '' : 'none';
+        badge.textContent = lowCount;
+
+        const outCount = parseInt(d.out_of_stock || 0);
+        set('ds-out', outCount);
+        const outWrap = document.getElementById('ds-out-wrap');
+        if (outWrap) outWrap.style.color = outCount > 0 ? 'var(--red)' : 'var(--text3)';
+
+        renderTopProducts(d.top_products);
+
+        // Render stock bars and stamp snapshots so the background interval
+        // won't fire a redundant re-render immediately after this full load.
+        if (!stock.length) {
+          document.getElementById('dash-stock-overview').innerHTML =
+            '<div style="color:var(--text3);font-size:12px;padding:8px">No stock data yet</div>';
+        } else {
+          _renderStockOverview(stock);
+        }
+        _lastStockSnapshot = stock.map(s => s.product_id + ':' + s.available_quantity).join(',');
+        _lastDashSnapshot = JSON.stringify({
+          s: d.total_suppliers, p: d.total_products,
+          r: d.total_retail, w: d.total_wholesale,
+          o: d.online_sales, f: d.offline_sales,
+          rr: d.retail_revenue, wr: d.wholesale_revenue,
+          ls: d.low_stock, oos: d.out_of_stock
+        });
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  MONTHLY SALES REPORT
+    // ════════════════════════════════════════════════════════════
+    // Pre-select current month/year on page load
+    (function () {
+      const now = new Date();
+      const mSel = document.getElementById('ms-month');
+      const ySel = document.getElementById('ms-year');
+      if (mSel) mSel.value = now.getMonth() + 1;
+      if (ySel) ySel.value = now.getFullYear();
+    })();
+
+    const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'];
+
+    async function loadMonthlySales() {
+      const month = document.getElementById('ms-month').value;
+      const year = document.getElementById('ms-year').value;
+      const tbody = document.getElementById('ms-tbody');
+      const summary = document.getElementById('ms-summary');
+      const title = document.getElementById('ms-table-title');
+
+      tbody.innerHTML = `<tr><td colspan="11" class="ms-empty"><div class="ms-empty-icon">⏳</div>Loading…</td></tr>`;
+      summary.style.display = 'none';
+      title.textContent = `${MONTH_NAMES[+month]} ${year} — loading…`;
+
+      try {
+        const d = await api(`/monthly-sales?year=${year}&month=${month}`);
+
+        title.textContent = `${MONTH_NAMES[+month]} ${year} · ${d.products.length} product${d.products.length !== 1 ? 's' : ''} sold`;
+
+        if (!d.products.length) {
+          tbody.innerHTML = `<tr><td colspan="11" class="ms-empty"><div class="ms-empty-icon">📭</div>No sales recorded for ${MONTH_NAMES[+month]} ${year}.</td></tr>`;
+          summary.style.display = 'none';
+          return;
+        }
+
+        // ── Summary strip ──
+        summary.style.display = 'grid';
+        set('ms-t-units', d.totals.units_sold);
+        set('ms-t-products', d.products.length + ' products');
+        set('ms-t-rev', fmt(d.totals.revenue));
+        set('ms-t-gst', 'GST: ' + fmt(d.totals.total_gst));
+        set('ms-t-cost', fmt(d.totals.cost));
+        const profitEl = document.getElementById('ms-t-profit');
+        if (profitEl) {
+          profitEl.textContent = fmt(d.totals.profit);
+          profitEl.style.color = d.totals.profit >= 0 ? 'var(--purple)' : 'var(--red)';
+        }
+        set('ms-t-margin', 'margin: ' + d.totals.margin_pct + '%');
+
+        // ── Table rows ──
+        const maxRevenue = Math.max(...d.products.map(r => r.revenue), 1);
+        tbody.innerHTML = d.products.map((r, i) => {
+          const profitColor = r.profit >= 0 ? 'var(--green)' : 'var(--red)';
+          const marginColor = r.margin_pct >= 20 ? 'var(--green)' : r.margin_pct >= 10 ? 'var(--amber)' : 'var(--red)';
+          const pct = Math.max(Math.round(r.revenue / maxRevenue * 100), 3);
+
+          const channelHtml = [
+            r.online_units > 0 ? `<span class="badge badge-blue"  style="font-size:9px">🌐 ${r.online_units}</span>` : '',
+            r.offline_units > 0 ? `<span class="badge badge-amber" style="font-size:9px">🏬 ${r.offline_units}</span>` : ''
+          ].filter(Boolean).join(' ');
+
+          return `<tr>
+            <td class="mono" style="color:var(--text3)">${i + 1}</td>
+            <td>
+              <strong>${r.product_name}</strong>
+              <div class="profit-bar-wrap"><div class="profit-bar-fill" style="width:${pct}%"></div></div>
+            </td>
+            <td style="color:var(--text2);font-size:12px">${r.brand}</td>
+            <td><span class="badge badge-blue">${r.category}</span></td>
+            <td style="font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent)">${r.units_sold}</td>
+            <td>${channelHtml}</td>
+            <td class="mono" style="color:var(--green);font-weight:600">${fmt(r.revenue)}</td>
+            <td class="mono" style="color:var(--text3)">${fmt(r.total_gst)}</td>
+            <td class="mono" style="color:var(--amber)">${fmt(r.cost)}</td>
+            <td class="mono" style="font-weight:700;color:${profitColor}">${r.profit >= 0 ? '' : '−'}${fmt(Math.abs(r.profit))}</td>
+            <td><span class="badge" style="background:${marginColor}18;color:${marginColor};font-size:10px">${r.margin_pct}%</span></td>
+          </tr>`;
+        }).join('');
+
+        // Totals footer row
+        const tMarginColor = d.totals.margin_pct >= 20 ? 'var(--green)' : d.totals.margin_pct >= 10 ? 'var(--amber)' : 'var(--red)';
+        tbody.innerHTML += `<tr style="background:var(--bg3);border-top:2px solid var(--border2)">
+          <td></td>
+          <td style="font-weight:700;font-size:12px;color:var(--text)">TOTAL</td>
+          <td></td><td></td>
+          <td style="font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent)">${d.totals.units_sold}</td>
+          <td></td>
+          <td class="mono" style="font-weight:700;color:var(--green)">${fmt(d.totals.revenue)}</td>
+          <td class="mono" style="color:var(--text3)">${fmt(d.totals.total_gst)}</td>
+          <td class="mono" style="font-weight:700;color:var(--amber)">${fmt(d.totals.cost)}</td>
+          <td class="mono" style="font-weight:700;color:${d.totals.profit >= 0 ? 'var(--green)' : 'var(--red)'}">${d.totals.profit >= 0 ? '' : '−'}${fmt(Math.abs(d.totals.profit))}</td>
+          <td><span class="badge" style="background:${tMarginColor}18;color:${tMarginColor}">${d.totals.margin_pct}%</span></td>
+        </tr>`;
+
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="11" class="ms-empty"><div class="ms-empty-icon">❌</div>${e.message}</td></tr>`;
+        toast(e.message, 'error');
+      }
+    }
+    async function loadSuppliers() {
+      try {
+        const rows = await api('/suppliers');
+        const tb = document.getElementById('suppliers-tbody');
+        tb.innerHTML = rows.length === 0
+          ? '<tr><td colspan="6" class="empty"><div class="empty-icon">🏭</div>No suppliers yet. Click + Add Supplier.</td></tr>'
+          : rows.map(r => `<tr>
+        <td class="mono">#${r.supplier_id}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.company_name}</td>
+        <td class="mono">${r.phone}</td>
+        <td>${r.email || '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-view btn-sm" onclick='viewSupplier(${JSON.stringify(r)})'>👁 View</button>
+          <button class="btn btn-ghost btn-sm" onclick='editSupplier(${JSON.stringify(r)})'>✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="delSupplier(${r.supplier_id})">🗑</button>
+        </div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function openAddSupplier() { editId = null; set('supplier-modal-title', 'Add Supplier');['s-name', 's-phone', 's-email', 's-company'].forEach(id => document.getElementById(id).value = ''); openModal('modal-supplier'); }
+    function editSupplier(r) { editId = r.supplier_id; set('supplier-modal-title', 'Edit Supplier'); document.getElementById('s-name').value = r.name; document.getElementById('s-phone').value = r.phone; document.getElementById('s-email').value = r.email || ''; document.getElementById('s-company').value = r.company_name; openModal('modal-supplier'); }
+    async function saveSupplier() {
+      const name = document.getElementById('s-name').value.trim();
+      const phone = document.getElementById('s-phone').value.trim();
+      const company = document.getElementById('s-company').value.trim();
+      if (!name || !phone || !company) { toast('Name, Phone and Company are required', 'error'); return; }
+      const body = { name, phone, email: document.getElementById('s-email').value, company_name: company };
+      try { if (editId) await api('/suppliers/' + editId, 'PUT', body); else await api('/suppliers', 'POST', body); toast(editId ? 'Supplier updated ✅' : 'Supplier added ✅'); closeModal('modal-supplier'); loadSuppliers(); } catch (e) { toast(e.message, 'error'); }
+    }
+    async function delSupplier(id) { if (!confirm('Delete this supplier?')) return; try { await api('/suppliers/' + id, 'DELETE'); toast('Supplier deleted'); loadSuppliers(); } catch (e) { toast(e.message, 'error'); } }
+
+    // ════════════════════════════════════════════════════════════
+    //  PRODUCTS
+    // ════════════════════════════════════════════════════════════
+    async function loadProducts() {
+      try {
+        productsCache = await api('/products');
+        const tb = document.getElementById('products-tbody');
+        tb.innerHTML = productsCache.length === 0
+          ? '<tr><td colspan="7" class="empty"><div class="empty-icon">💻</div>No products yet. Click + Add Product.</td></tr>'
+          : productsCache.map(r => {
+            const sb = r.stock < 5 ? 'badge-red' : r.stock < 10 ? 'badge-amber' : 'badge-green';
+            return `<tr>
+          <td class="mono">#${r.product_id}</td>
+          <td><strong>${r.product_name}</strong></td>
+          <td>${r.brand}</td>
+          <td><span class="badge badge-blue">${r.category}</span></td>
+          <td class="mono">${fmt(r.price)}</td>
+          <td><span class="badge ${sb}">${r.stock} units</span></td>
+          <td><div class="actions">
+            <button class="btn btn-view btn-sm" onclick='viewProduct(${JSON.stringify(r)})'>👁 View</button>
+            <button class="btn btn-ghost btn-sm" onclick='editProduct(${JSON.stringify(r)})'>✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="delProduct(${r.product_id})">🗑</button>
+          </div></td></tr>`;
+          }).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function openAddProduct() { editId = null; set('product-modal-title', 'Add Product');['p-name', 'p-brand', 'p-price'].forEach(id => document.getElementById(id).value = ''); document.getElementById('p-category').value = ''; openModal('modal-product'); }
+    function editProduct(r) { editId = r.product_id; set('product-modal-title', 'Edit Product'); document.getElementById('p-name').value = r.product_name; document.getElementById('p-brand').value = r.brand; document.getElementById('p-category').value = r.category; document.getElementById('p-price').value = r.price; openModal('modal-product'); }
+    async function saveProduct() {
+      const name = document.getElementById('p-name').value.trim();
+      const brand = document.getElementById('p-brand').value.trim();
+      const cat = document.getElementById('p-category').value;
+      const price = document.getElementById('p-price').value;
+      if (!name || !brand || !cat || !price) { toast('All fields are required', 'error'); return; }
+      const body = { product_name: name, brand, category: cat, price };
+      try { if (editId) await api('/products/' + editId, 'PUT', body); else await api('/products', 'POST', body); toast(editId ? 'Product updated ✅' : 'Product added ✅'); closeModal('modal-product'); loadProducts(); } catch (e) { toast(e.message, 'error'); }
+    }
+    async function delProduct(id) { if (!confirm('Delete this product?')) return; try { await api('/products/' + id, 'DELETE'); toast('Product deleted'); loadProducts(); } catch (e) { toast(e.message, 'error'); } }
+
+    // ════════════════════════════════════════════════════════════
+    //  STOCK
+    // ════════════════════════════════════════════════════════════
+    async function loadStock() {
+      try {
+        const rows = await api('/stock');
+        const tb = document.getElementById('stock-tbody');
+        tb.innerHTML = rows.map(r => {
+          const s = r.available_quantity === 0 ? ['badge-red', 'Out of Stock'] : r.available_quantity < 5 ? ['badge-red', 'Low Stock'] : r.available_quantity < 10 ? ['badge-amber', 'Limited'] : ['badge-green', 'In Stock'];
+          return `<tr><td class="mono">#${r.product_id}</td><td><strong>${r.product_name}</strong></td><td>${r.brand}</td><td><span class="badge badge-blue">${r.category}</span></td><td class="mono">${fmt(r.price)}</td><td style="font-weight:700;font-family:'JetBrains Mono',monospace">${r.available_quantity}</td><td><span class="badge ${s[0]}">${s[1]}</span></td></tr>`;
+        }).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  PURCHASES
+    // ════════════════════════════════════════════════════════════
+    async function loadPurchases() {
+      try {
+        const rows = await api('/purchases');
+        const tb = document.getElementById('purchases-tbody');
+        tb.innerHTML = rows.length === 0
+          ? '<tr><td colspan="8" class="empty">No purchases yet</td></tr>'
+          : rows.map(r => `<tr>
+        <td class="mono">#${r.purchase_id}</td>
+        <td class="mono">${r.purchase_date}</td>
+        <td>${r.name} <span style="color:var(--text3);font-size:11px">(${r.company_name})</span></td>
+        <td>${r.product_name}</td>
+        <td class="mono">${r.quantity}</td>
+        <td class="mono">${fmt(r.price)}</td>
+        <td class="mono" style="color:var(--amber);font-weight:600">${fmt(r.quantity * r.price)}</td>
+        <td><div class="actions"><button class="btn btn-view btn-sm" onclick='viewPurchase(${JSON.stringify(r)})'>👁 View</button><button class="btn btn-danger btn-sm" onclick='deletePurchase(${r.purchase_id})'>🗑 Delete</button></div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    async function openAddPurchase() {
+      try {
+        const [suppliers, products] = await Promise.all([api('/suppliers'), api('/products')]);
+        if (!suppliers.length) { toast('Add a supplier first!', 'error'); return; }
+        if (!products.length) { toast('Add a product first!', 'error'); return; }
+        document.getElementById('pu-supplier').innerHTML = suppliers.map(s => `<option value="${s.supplier_id}">${s.name} — ${s.company_name}</option>`).join('');
+        document.getElementById('pu-product').innerHTML = products.map(p => `<option value="${p.product_id}" data-price="${p.price}">${p.product_name} (${p.brand}) — Stock:${p.stock}</option>`).join('');
+        document.getElementById('pu-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('pu-qty').value = 1;
+        updatePurchasePreview();
+        openModal('modal-purchase');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function updatePurchasePreview() {
+      const sel = document.getElementById('pu-product');
+      if (!sel.options.length) return;
+      const price = parseFloat(sel.options[sel.selectedIndex]?.dataset.price || 0);
+      const qty = parseInt(document.getElementById('pu-qty').value || 0);
+      set('pp-product', sel.options[sel.selectedIndex]?.text || '');
+      set('pp-price', fmt(price)); set('pp-qty', qty + ' units'); set('pp-total', fmt(price * qty));
+      document.getElementById('purchase-preview').style.display = '';
+    }
+    async function savePurchase() {
+      const qty = document.getElementById('pu-qty').value;
+      const date = document.getElementById('pu-date').value;
+      if (!qty || !date) { toast('All fields are required', 'error'); return; }
+      const body = { supplier_id: document.getElementById('pu-supplier').value, product_id: document.getElementById('pu-product').value, quantity: qty, purchase_date: date };
+      try {
+        await api('/purchases', 'POST', body);
+        toast('Purchase recorded! Stock updated ✅');
+        closeModal('modal-purchase');
+        loadPurchases();
+        // ✅ FIXED: Refresh dashboard so stock bars and low-stock alert update
+        loadDashboard();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    async function deletePurchase(id) {
+      if (!confirm('Delete Purchase #' + id + '?\n\nThis will also reduce stock by the purchased quantity.')) return;
+      try {
+        await api('/purchases/' + id, 'DELETE');
+        toast('Purchase #' + id + ' deleted & stock restored ✅');
+        loadPurchases();
+        loadDashboard();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  RETAIL CUSTOMERS
+    // ════════════════════════════════════════════════════════════
+    async function loadRetail() {
+      try {
+        const rows = await api('/retail-customers');
+        const tb = document.getElementById('retail-tbody');
+        tb.innerHTML = rows.length === 0
+          ? '<tr><td colspan="6" class="empty"><div class="empty-icon">👤</div>No retail customers yet. Click + Add Customer.</td></tr>'
+          : rows.map(r => `<tr>
+        <td class="mono">#${r.retail_id}</td>
+        <td><strong>${r.name}</strong></td>
+        <td class="mono">${r.phone}</td>
+        <td>${r.email || '—'}</td>
+        <td style="font-size:11px;color:var(--text2)">${r.address || '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-view btn-sm" onclick='viewRetailCustomer(${JSON.stringify(r)})'>👁 View</button>
+          <button class="btn btn-ghost btn-sm" onclick='editRetail(${JSON.stringify(r)})'>✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="delRetail(${r.retail_id})">🗑</button>
+        </div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function openAddRetail() { editId = null; set('retail-modal-title', 'Add Retail Customer');['rc-name', 'rc-phone', 'rc-email', 'rc-address'].forEach(id => document.getElementById(id).value = ''); openModal('modal-retail'); }
+    function editRetail(r) { editId = r.retail_id; set('retail-modal-title', 'Edit Retail Customer'); document.getElementById('rc-name').value = r.name; document.getElementById('rc-phone').value = r.phone; document.getElementById('rc-email').value = r.email || ''; document.getElementById('rc-address').value = r.address || ''; openModal('modal-retail'); }
+    async function saveRetailCustomer() {
+      const name = document.getElementById('rc-name').value.trim();
+      const phone = document.getElementById('rc-phone').value.trim();
+      if (!name || !phone) { toast('Name and Phone are required', 'error'); return; }
+      const body = { name, phone, email: document.getElementById('rc-email').value, address: document.getElementById('rc-address').value };
+      try { if (editId) await api('/retail-customers/' + editId, 'PUT', body); else await api('/retail-customers', 'POST', body); toast('Customer saved ✅'); closeModal('modal-retail'); loadRetail(); } catch (e) { toast(e.message, 'error'); }
+    }
+    async function delRetail(id) { if (!confirm('Delete customer?')) return; try { await api('/retail-customers/' + id, 'DELETE'); toast('Deleted'); loadRetail(); } catch (e) { toast(e.message, 'error'); } }
+
+    // ════════════════════════════════════════════════════════════
+    //  WHOLESALE CUSTOMERS
+    // ════════════════════════════════════════════════════════════
+    async function loadWholesale() {
+      try {
+        wholesaleCache = await api('/wholesale-customers');
+        const tb = document.getElementById('wholesale-tbody');
+        tb.innerHTML = wholesaleCache.length === 0
+          ? '<tr><td colspan="7" class="empty"><div class="empty-icon">🏢</div>No wholesale customers yet. Click + Add Customer.</td></tr>'
+          : wholesaleCache.map(r => `<tr>
+        <td class="mono">#${r.wholesale_id}</td>
+        <td><strong>${r.business_name}</strong></td>
+        <td>${r.contact_person}</td>
+        <td class="mono">${r.phone}</td>
+        <td>${r.email || '—'}</td>
+        <td><span class="badge badge-amber">${r.discount_percent}%</span></td>
+        <td><div class="actions">
+          <button class="btn btn-view btn-sm" onclick='viewWholesaleCustomer(${JSON.stringify(r)})'>👁 View</button>
+          <button class="btn btn-ghost btn-sm" onclick='editWholesale(${JSON.stringify(r)})'>✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="delWholesale(${r.wholesale_id})">🗑</button>
+        </div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function openAddWholesale() { editId = null; set('wholesale-modal-title', 'Add Wholesale Customer');['wc-business', 'wc-contact', 'wc-phone', 'wc-email', 'wc-discount', 'wc-address'].forEach(id => document.getElementById(id).value = ''); openModal('modal-wholesale'); }
+    function editWholesale(r) { editId = r.wholesale_id; set('wholesale-modal-title', 'Edit Wholesale Customer'); document.getElementById('wc-business').value = r.business_name; document.getElementById('wc-contact').value = r.contact_person; document.getElementById('wc-phone').value = r.phone; document.getElementById('wc-email').value = r.email || ''; document.getElementById('wc-discount').value = r.discount_percent; document.getElementById('wc-address').value = r.address || ''; openModal('modal-wholesale'); }
+    async function saveWholesaleCustomer() {
+      const biz = document.getElementById('wc-business').value.trim();
+      const contact = document.getElementById('wc-contact').value.trim();
+      const phone = document.getElementById('wc-phone').value.trim();
+      const disc = document.getElementById('wc-discount').value;
+      if (!biz || !contact || !phone || disc === '') { toast('Business name, contact, phone and discount are required', 'error'); return; }
+      const body = { business_name: biz, contact_person: contact, phone, email: document.getElementById('wc-email').value, address: document.getElementById('wc-address').value, discount_percent: disc };
+      try { if (editId) await api('/wholesale-customers/' + editId, 'PUT', body); else await api('/wholesale-customers', 'POST', body); toast('Customer saved ✅'); closeModal('modal-wholesale'); loadWholesale(); } catch (e) { toast(e.message, 'error'); }
+    }
+    async function delWholesale(id) { if (!confirm('Delete?')) return; try { await api('/wholesale-customers/' + id, 'DELETE'); toast('Deleted'); loadWholesale(); } catch (e) { toast(e.message, 'error'); } }
+
+    // ════════════════════════════════════════════════════════════
+    //  ONLINE SALES
+    // ════════════════════════════════════════════════════════════
+    async function loadOnlineSales() {
+      try {
+        const rows = await api('/online-sales');
+        const tb = document.getElementById('online-sales-tbody');
+        tb.innerHTML = rows.length === 0
+          ? '<tr><td colspan="9" class="empty">No online sales yet</td></tr>'
+          : rows.map((r, i) => `<tr>
+        <td class="mono">#${rows.length - i}</td>
+        <td class="mono">${r.sale_date}</td>
+        <td>${r.customer_name}</td>
+        <td>${r.product_name}</td>
+        <td class="mono">${r.quantity}</td>
+        <td><span class="badge badge-blue">${r.payment_method}</span></td>
+        <td class="mono" style="color:var(--amber)">${r.gst ? fmt(r.gst) : '—'}</td>
+        <td class="mono" style="color:var(--green);font-weight:700">${r.total_amount ? fmt(r.total_amount) : '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-view btn-sm" onclick='viewOnlineSale(${JSON.stringify(r)})'>👁 Bill</button>
+          <button class="btn btn-danger btn-sm" onclick="delOnlineSale(${r.online_sale_id})">🗑</button>
+        </div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    async function openOnlineSale() {
+      try {
+        const [customers, products] = await Promise.all([api('/retail-customers'), api('/products')]);
+        if (!customers.length) { toast('Add a retail customer first!', 'error'); return; }
+        if (!products.length) { toast('Add a product first!', 'error'); return; }
+        document.getElementById('os-customer').innerHTML = customers.map(c => `<option value="${c.retail_id}">${c.name} — ${c.phone}</option>`).join('');
+        document.getElementById('os-product').innerHTML = products.map(p => `<option value="${p.product_id}" data-price="${p.price}" data-stock="${p.stock}">${p.product_name} (Stock: ${p.stock})</option>`).join('');
+        document.getElementById('os-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('os-qty').value = 1;
+        updateOnlineBillPreview();
+        openModal('modal-online-sale');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function updateOnlineBillPreview() {
+      const sel = document.getElementById('os-product');
+      if (!sel.options.length) return;
+      const price = parseFloat(sel.options[sel.selectedIndex]?.dataset.price || 0);
+      const qty = parseInt(document.getElementById('os-qty').value || 1);
+      const sub = price * qty; const gst = Math.round(sub * .18 * 100) / 100; const total = sub + gst;
+      set('ob-price', fmt(price)); set('ob-qty', qty); set('ob-sub', fmt(sub)); set('ob-gst', fmt(gst)); set('ob-total', fmt(total));
+    }
+    async function saveOnlineSale() {
+
+      if (isProcessingSale) return; // 🚫 prevent duplicate calls
+      isProcessingSale = true;
+
+      try {
+        const retail_id = document.getElementById('os-customer').value;
+        const product_id = document.getElementById('os-product').value;
+        const quantity = document.getElementById('os-qty').value;
+        const sale_date = document.getElementById('os-date').value;
+        const payment_method = document.getElementById('os-payment').value;
+
+        const res = await fetch('http://localhost:3001/api/online-sales', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            retail_id,
+            product_id,
+            quantity,
+            sale_date,
+            payment_method
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error);
+
+        toast(`Sale recorded! Total: ${fmt(data.total)} ✅`);
+        closeModal('modal-online-sale');
+        loadOnlineSales();
+        loadDashboard();
+
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        isProcessingSale = false;
+      }
+    }
+    async function delOnlineSale(id) {
+      if (!confirm('Delete this online sale and its retail bill? Stock will be restored.')) return;
+      try {
+        await api('/online-sales/' + id, 'DELETE');
+        toast('Sale & bill deleted. Stock restored ✅');
+        loadOnlineSales();
+        loadDashboard();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    // ════════════════════════════════════════════════════════════
+    //  OFFLINE SALES
+    // ════════════════════════════════════════════════════════════
+    async function loadOfflineSales() {
+      try {
+        const rows = await api('/offline-sales');
+        const tb = document.getElementById('offline-sales-tbody');
+        tb.innerHTML = rows.length === 0
+          ? '<tr><td colspan="10" class="empty">No offline sales yet</td></tr>'
+          : rows.map((r, i) => `<tr>
+        <td class="mono">#${rows.length - i}</td>
+        <td class="mono">${r.sale_date}</td>
+        <td>${r.business_name}</td>
+        <td>${r.product_name}</td>
+        <td class="mono">${r.quantity}</td>
+        <td><span class="badge badge-purple">${r.payment_method}</span></td>
+        <td class="mono" style="color:var(--amber)">${r.discount ? fmt(r.discount) : '—'}</td>
+        <td class="mono" style="color:var(--amber)">${r.gst ? fmt(r.gst) : '—'}</td>
+        <td class="mono" style="color:var(--green);font-weight:700">${r.total_amount ? fmt(r.total_amount) : '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-view btn-sm" onclick='viewOfflineSale(${JSON.stringify(r)})'>👁 Bill</button>
+          <button class="btn btn-danger btn-sm" onclick="delOfflineSale(${r.offline_sale_id})">🗑</button>
+        </div></td></tr>`).join('');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    async function openOfflineSale() {
+      try {
+        const [customers, products] = await Promise.all([api('/wholesale-customers'), api('/products')]);
+        if (!customers.length) { toast('Add a wholesale customer first!', 'error'); return; }
+        if (!products.length) { toast('Add a product first!', 'error'); return; }
+        document.getElementById('wos-customer').innerHTML = customers.map(c => `<option value="${c.wholesale_id}" data-discount="${c.discount_percent}">${c.business_name} (${c.discount_percent}% off)</option>`).join('');
+        document.getElementById('wos-product').innerHTML = products.map(p => `<option value="${p.product_id}" data-price="${p.price}">${p.product_name} (${p.brand})</option>`).join('');
+        document.getElementById('wos-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('wos-qty').value = 1;
+        updateOfflineBillPreview();
+        openModal('modal-offline-sale');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+    function updateOfflineBillPreview() {
+      const pSel = document.getElementById('wos-product');
+      const cSel = document.getElementById('wos-customer');
+      if (!pSel.options.length || !cSel.options.length) return;
+      const price = parseFloat(pSel.options[pSel.selectedIndex]?.dataset.price || 0);
+      const disc_pct = parseFloat(cSel.options[cSel.selectedIndex]?.dataset.discount || 0);
+      const qty = parseInt(document.getElementById('wos-qty').value || 1);
+      const sub = price * qty; const disc = Math.round(sub * disc_pct / 100 * 100) / 100;
+      const after = sub - disc; const gst = Math.round(after * .18 * 100) / 100; const total = after + gst;
+      set('wb-price', fmt(price)); set('wb-qty', qty); set('wb-sub', fmt(sub));
+      set('wb-disc', `−${fmt(disc)} (${disc_pct}%)`); set('wb-after', fmt(after));
+      set('wb-gst', fmt(gst)); set('wb-total', fmt(total));
+    }
+    async function saveOfflineSale() {
+      const wholesale_id = document.getElementById('wos-customer').value;
+      const product_id = document.getElementById('wos-product').value;
+      const quantity = document.getElementById('wos-qty').value;
+      const sale_date = document.getElementById('wos-date').value;
+      const payment_method = document.getElementById('wos-payment').value;
+      if (!wholesale_id || !product_id || !quantity || !sale_date) { toast('All fields are required', 'error'); return; }
+      try {
+        const d = await api('/offline-sales', 'POST', { wholesale_id, product_id, quantity, sale_date, payment_method });
+        toast(`Sale recorded! Bill Total: ${fmt(d.total || 0)} ✅`);
+        closeModal('modal-offline-sale');
+        loadOfflineSales();
+        // ✅ FIXED: Refresh stock and dashboard after sale
+        loadDashboard();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+
+    async function delOfflineSale(id) {
+      if (!confirm('Delete this offline sale and its wholesale bill? Stock will be restored.')) return;
+      try {
+        await api('/offline-sales/' + id, 'DELETE');
+        toast('Sale & bill deleted. Stock restored ✅');
+        loadOfflineSales();
+        loadDashboard();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    //  DETAIL VIEWS
+    // ════════════════════════════════════════════════════════════
+    async function viewSupplier(r) {
+      set('vs-name', r.name); set('vs-company', r.company_name); set('vs-id-badge', 'Supplier #' + r.supplier_id);
+      set('vs-phone', r.phone); set('vs-email', r.email || '—'); set('vs-company2', r.company_name);
+      document.getElementById('vs-edit-btn').onclick = () => { closeModal('modal-view-supplier'); editSupplier(r); };
+      const hist = document.getElementById('vs-history');
+      hist.innerHTML = '<li style="color:var(--text3);font-size:12px;padding:8px">Loading…</li>';
+      openModal('modal-view-supplier');
+      try {
+        const purchases = await api('/purchases');
+        const mine = purchases.filter(p => p.supplier_id === r.supplier_id);
+        hist.innerHTML = mine.length === 0
+          ? '<li style="color:var(--text3);font-size:12px;padding:8px">No purchases recorded</li>'
+          : mine.map(p => `<li class="detail-history-item"><span class="detail-history-dot amber"></span><div class="detail-history-info"><strong>${p.product_name}</strong> — ${p.purchase_date}</div><span class="detail-history-amount">${p.quantity} units · ${fmt(p.quantity * p.price)}</span></li>`).join('');
+      } catch (e) { }
+    }
+    async function viewProduct(r) {
+      const icons = { Desktop: '🖥', Laptop: '💻', Monitor: '🖥', Peripheral: '⌨️', Component: '🔧', Storage: '💾', Accessory: '🔌' };
+      document.getElementById('vp-avatar').textContent = icons[r.category] || '📦';
+      set('vp-name', r.product_name); set('vp-brand-cat', r.brand + ' · ' + r.category);
+      set('vp-id-badge', 'Product #' + r.product_id);
+      const sb = document.getElementById('vp-stock-badge');
+      sb.textContent = r.stock + ' in stock';
+      sb.className = 'badge ' + (r.stock < 5 ? 'badge-red' : r.stock < 10 ? 'badge-amber' : 'badge-green');
+      set('vp-brand', r.brand); set('vp-category', r.category); set('vp-price', fmt(r.price)); set('vp-stock', r.stock + ' units');
+      const gst = Math.round(r.price * .18 * 100) / 100;
+      set('vpb-price', fmt(r.price)); set('vpb-gst', fmt(gst)); set('vpb-total', fmt(r.price + gst));
+      document.getElementById('vp-edit-btn').onclick = () => { closeModal('modal-view-product'); editProduct(r); };
+      openModal('modal-view-product');
+    }
+    function viewPurchase(r) {
+      // Build a clean detail card inside a modal-style overlay
+      const existing = document.getElementById('purchase-detail-modal');
+      if (existing) existing.remove();
+      const total = fmt(r.quantity * r.price);
+      const div = document.createElement('div');
+      div.id = 'purchase-detail-modal';
+      div.className = 'modal-overlay show';
+      div.innerHTML = `<div class="modal detail-modal">
+    <div class="modal-head"><h2>Purchase Details</h2><button class="modal-close" onclick="document.getElementById('purchase-detail-modal').remove()">✕</button></div>
+    <div class="detail-hero">
+      <div class="detail-avatar amber">🛒</div>
+      <div class="detail-hero-info">
+        <h3>${r.product_name}</h3>
+        <p>${r.name} · ${r.company_name}</p>
+        <div class="detail-hero-badges">
+          <span class="badge badge-blue">Purchase #${r.purchase_id}</span>
+          <span class="badge badge-amber">${r.purchase_date}</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail-sections">
+      <div class="detail-section">
+        <div class="detail-section-title">Purchase Information</div>
+        <div class="detail-grid">
+          <div class="detail-field"><div class="detail-field-label">Supplier</div><div class="detail-field-value">${r.name}</div></div>
+          <div class="detail-field"><div class="detail-field-label">Company</div><div class="detail-field-value">${r.company_name}</div></div>
+          <div class="detail-field"><div class="detail-field-label">Product</div><div class="detail-field-value">${r.product_name}</div></div>
+          <div class="detail-field"><div class="detail-field-label">Brand</div><div class="detail-field-value">${r.brand}</div></div>
+          <div class="detail-field"><div class="detail-field-label">Purchase Date</div><div class="detail-field-value mono">${r.purchase_date}</div></div>
+          <div class="detail-field"><div class="detail-field-label">Quantity</div><div class="detail-field-value mono">${r.quantity} units</div></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Cost Summary</div>
+        <div class="detail-bill-box">
+          <div class="detail-bill-line"><span>Unit Price</span><span>${fmt(r.price)}</span></div>
+          <div class="detail-bill-line"><span>Quantity</span><span>${r.quantity} units</span></div>
+          <div class="detail-bill-line"><span class="detail-bill-total">Total Purchase Cost</span><span class="detail-bill-total">${total}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="document.getElementById('purchase-detail-modal').remove()">Close</button></div>
+  </div>`;
+      document.body.appendChild(div);
+    }
+    async function viewRetailCustomer(r) {
+      set('vrc-name', r.name); set('vrc-email', r.email || 'No email');
+      set('vrc-id-badge', 'Customer #' + r.retail_id);
+      set('vrc-phone', r.phone); set('vrc-email2', r.email || '—'); set('vrc-address', r.address || '—');
+      document.getElementById('vrc-edit-btn').onclick = () => { closeModal('modal-view-retail'); editRetail(r); };
+      const hist = document.getElementById('vrc-history');
+      hist.innerHTML = '<li style="color:var(--text3);font-size:12px;padding:8px">Loading…</li>';
+      openModal('modal-view-retail');
+      try {
+        const sales = await api('/online-sales');
+        const mine = sales.filter(s => s.retail_id === r.retail_id);
+        set('vrc-total-orders', mine.length + ' orders');
+        set('vrc-total-gst', fmt(mine.reduce((a, s) => a + parseFloat(s.gst || 0), 0)));
+        set('vrc-total-spent', fmt(mine.reduce((a, s) => a + parseFloat(s.total_amount || 0), 0)));
+        hist.innerHTML = mine.length === 0
+          ? '<li style="color:var(--text3);font-size:12px;padding:8px">No orders yet</li>'
+          : mine.map(s => `<li class="detail-history-item"><span class="detail-history-dot blue"></span><div class="detail-history-info"><strong>${s.product_name}</strong> — ${s.sale_date} <span class="badge badge-blue" style="margin-left:4px">${s.payment_method}</span></div><span class="detail-history-amount">${s.quantity} × ${fmt(s.price)} = ${fmt(s.total_amount)}</span></li>`).join('');
+      } catch (e) { }
+    }
+    async function viewWholesaleCustomer(r) {
+      set('vwc-business', r.business_name); set('vwc-contact', r.contact_person);
+      set('vwc-id-badge', 'WS #' + r.wholesale_id); set('vwc-discount-badge', r.discount_percent + '% Discount');
+      set('vwc-person', r.contact_person); set('vwc-phone', r.phone);
+      set('vwc-email', r.email || '—'); set('vwc-discount', r.discount_percent + '%'); set('vwc-address', r.address || '—');
+      document.getElementById('vwc-edit-btn').onclick = () => { closeModal('modal-view-wholesale'); editWholesale(r); };
+      openModal('modal-view-wholesale');
+      try {
+        const sales = await api('/offline-sales');
+        const mine = sales.filter(s => s.wholesale_id === r.wholesale_id);
+        set('vwc-total-orders', mine.length + ' orders');
+        set('vwc-total-disc', fmt(mine.reduce((a, s) => a + parseFloat(s.discount || 0), 0)));
+        set('vwc-total-paid', fmt(mine.reduce((a, s) => a + parseFloat(s.total_amount || 0), 0)));
+      } catch (e) { }
+    }
+    function viewOnlineSale(r) {
+      set('vos-product', r.product_name); set('vos-customer', r.customer_name);
+      set('vos-id-badge', 'Sale #' + r.online_sale_id); set('vos-payment-badge', r.payment_method); set('vos-date-badge', r.sale_date);
+      set('vos-cname', r.customer_name); set('vos-cphone', r.customer_phone || '—');
+      set('vos-pname', r.product_name); set('vos-qty', r.quantity + ' units');
+      set('vos-date', r.sale_date); set('vos-payment', r.payment_method);
+      const sub = r.price * r.quantity;
+      set('vosb-unit', fmt(r.price)); set('vosb-qty', r.quantity + ' units');
+      set('vosb-sub', fmt(sub)); set('vosb-gst', fmt(r.gst || 0)); set('vosb-total', fmt(r.total_amount || 0));
+      openModal('modal-view-online-sale');
+    }
+    function viewOfflineSale(r) {
+      set('vofs-product', r.product_name); set('vofs-business', r.business_name);
+      set('vofs-id-badge', 'Sale #' + r.offline_sale_id); set('vofs-date-badge', r.sale_date);
+      set('vofs-bname', r.business_name); set('vofs-contact', r.contact_person || '—');
+      set('vofs-pname', r.product_name); set('vofs-qty', r.quantity + ' units');
+      set('vofs-date', r.sale_date); set('vofs-payment', r.payment_method);
+      const sub = r.price * r.quantity; const disc = parseFloat(r.discount || 0); const after = sub - disc;
+      set('vofsb-unit', fmt(r.price)); set('vofsb-qty', r.quantity + ' units');
+      set('vofsb-sub', fmt(sub)); set('vofsb-disc', '−' + fmt(disc) + ' (' + r.discount_percent + '%)');
+      set('vofsb-after', fmt(after)); set('vofsb-gst', fmt(r.gst || 0)); set('vofsb-total', fmt(r.total_amount || 0));
+      openModal('modal-view-offline-sale');
+    }
+
+    // ── INIT ──────────────────────────────────────────────────────
+    // Run setup to ensure stock rows exist, then load dashboard
+    fetch(API + '/setup').catch(() => { });
+    loadDashboard();
+
+    // ── AUTO-REFRESH: poll every 10 seconds, only update if data changed ──
+    // Uses a snapshot string to detect real changes. Only re-renders the
+    // dashboard if stock/sales actually changed — never fires phantom updates.
+    let _lastStockSnapshot = '';
+    let _lastDashSnapshot = '';
+
+    function _renderStockOverview(stock) {
+      const so = document.getElementById('dash-stock-overview');
+      if (!so || !stock.length) return;
+      const sorted = [...stock].sort((a, b) => a.available_quantity - b.available_quantity).slice(0, 8);
+      const max = Math.max(...sorted.map(s => s.available_quantity), 1);
+      so.innerHTML = sorted.map(s => {
+        const pct = s.available_quantity === 0 ? 0 : Math.max(Math.round(s.available_quantity / max * 100), 4);
+        const col = s.available_quantity === 0 ? 'var(--red)' : s.available_quantity <= 5 ? 'var(--red)' : s.available_quantity <= 10 ? 'var(--amber)' : 'var(--green)';
+        const statusLabel = s.available_quantity === 0 ? 'OUT OF STOCK' : s.available_quantity <= 5 ? 'LOW' : s.available_quantity <= 10 ? 'LIMITED' : 'OK';
+        return `<div style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:4px">
+        <span style="color:var(--text2);font-weight:500">${s.product_name}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:9px;font-weight:700;color:${col};background:${col}15;padding:1px 5px;border-radius:4px">${statusLabel}</span>
+          <span style="font-family:'JetBrains Mono',monospace;color:${col};font-weight:700">${s.available_quantity}</span>
+        </div>
+      </div>
+      <div class="stock-bar"><div class="stock-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+      }).join('');
+    }
+
+    function _isPageActive(pageId) {
+      return document.getElementById('page-' + pageId)?.classList.contains('active');
+    }
+
+    function _applyStockData(stock) {
+      const stockKey = stock.map(s => s.product_id + ':' + s.available_quantity).join(',');
+      if (stockKey === _lastStockSnapshot) return;
+      _lastStockSnapshot = stockKey;
+
+      // A. Dashboard stock overview bars
+      if (_isPageActive('dashboard')) _renderStockOverview(stock);
+
+      // B. Live-update Stock Management table rows in-place (no full reload)
+      if (_isPageActive('stock')) {
+        const tbody = document.getElementById('stock-tbody');
+        if (tbody) {
+          stock.forEach(r => {
+            const s = r.available_quantity === 0
+              ? ['badge-red', 'Out of Stock']
+              : r.available_quantity < 5
+                ? ['badge-red', 'Low Stock']
+                : r.available_quantity < 10
+                  ? ['badge-amber', 'Limited']
+                  : ['badge-green', 'In Stock'];
+            tbody.querySelectorAll('tr').forEach(row => {
+              const firstTd = row.querySelector('td');
+              if (firstTd && firstTd.textContent.trim() === '#' + r.product_id) {
+                const tds = row.querySelectorAll('td');
+                if (tds[5]) tds[5].style.fontWeight = '700';
+                if (tds[5]) tds[5].textContent = r.available_quantity;
+                if (tds[6]) tds[6].innerHTML = `<span class="badge ${s[0]}">${s[1]}</span>`;
+              }
+            });
+          });
+        }
+      }
+    }
+
+    setInterval(() => {
+      // ── 1. Poll stock — drives dashboard bars, stock table, and sidebar badge ──
+      api('/stock').then(stock => {
+        _applyStockData(stock);
+
+        // Sidebar low-stock badge — always live regardless of active page
+        const lowCount = stock.filter(s => s.available_quantity <= 5).length;
+        const badge = document.getElementById('low-stock-badge');
+        if (badge) { badge.style.display = lowCount > 0 ? '' : 'none'; badge.textContent = lowCount; }
+
+        // Dashboard low/out-of-stock stat cards
+        if (_isPageActive('dashboard')) {
+          const outCount = stock.filter(s => s.available_quantity === 0).length;
+          set('ds-low', lowCount);
+          set('ds-out', outCount);
+          const outWrap = document.getElementById('ds-out-wrap');
+          if (outWrap) outWrap.style.color = outCount > 0 ? 'var(--red)' : 'var(--text3)';
+        }
+      }).catch(() => { });
+
+      // ── 2. Dashboard stats (revenue, counts) — only poll when dashboard is visible ──
+      if (_isPageActive('dashboard')) {
+        const _topQuery = _topFilter === 'pick'
+          ? `/dashboard?top=pick&month=${_topPickMonth}&year=${_topPickYear}`
+          : `/dashboard?top=${_topFilter}`;
+        api(_topQuery).then(d => {
+          const dashKey = JSON.stringify({
+            s: d.total_suppliers, p: d.total_products,
+            r: d.total_retail, w: d.total_wholesale,
+            o: d.online_sales, f: d.offline_sales,
+            rr: d.retail_revenue, wr: d.wholesale_revenue
+          });
+          if (dashKey === _lastDashSnapshot) return;
+          _lastDashSnapshot = dashKey;
+          set('ds-suppliers', d.total_suppliers); set('ds-products', d.total_products);
+          set('ds-retail', d.total_retail); set('ds-wholesale', d.total_wholesale);
+          set('ds-online', d.online_sales); set('ds-offline', d.offline_sales);
+          const totalRev = parseFloat(d.retail_revenue || 0) + parseFloat(d.wholesale_revenue || 0);
+          set('ds-rrev', fmt(totalRev));
+          renderTopProducts(d.top_products);
+        }).catch(() => { });
+      }
+    }, 5000); // ← every 5 seconds
+
+    // ── Top Products month picker init ──────────────────────────
+    (function initTopPicker() {
+      const now = new Date();
+      const selMonth = document.getElementById('tp-sel-month');
+      const selYear = document.getElementById('tp-sel-year');
+      if (!selMonth || !selYear) return;
+      selMonth.value = now.getMonth() + 1;
+      const curYear = now.getFullYear();
+      for (let y = curYear; y >= curYear - 5; y--) {
+        const o = document.createElement('option');
+        o.value = y; o.textContent = y;
+        selYear.appendChild(o);
+      }
+      selYear.value = curYear;
+    })();
+
+    function setTopFilter(filter) {
+      _topFilter = filter;
+      ['all', 'month', 'pick'].forEach(f => {
+        const b = document.getElementById('tp-btn-' + f);
+        if (b) b.classList.toggle('active', f === filter);
+      });
+      const picker = document.getElementById('tp-month-picker');
+      if (picker) picker.classList.toggle('show', filter === 'pick');
+
+      if (filter === 'pick') return; // wait for Apply click
+      api('/dashboard?top=' + filter)
+        .then(d => renderTopProducts(d.top_products))
+        .catch(() => { });
+    }
+
+    function applyTopPick() {
+      const month = document.getElementById('tp-sel-month').value;
+      const year = document.getElementById('tp-sel-year').value;
+      _topPickMonth = month;
+      _topPickYear = year;
+      api(`/dashboard?top=pick&month=${month}&year=${year}`)
+        .then(d => renderTopProducts(d.top_products))
+        .catch(() => { });
+    }
+
+    function renderTopProducts(products) {
+      const tp = document.getElementById('dash-top-products');
+      if (!tp) return;
+      const MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      let subtitle = '';
+      if (_topFilter === 'month') subtitle = MONTHS[new Date().getMonth() + 1] + ' ' + new Date().getFullYear();
+      if (_topFilter === 'pick') subtitle = MONTHS[_topPickMonth] + ' ' + _topPickYear;
+      tp.innerHTML = !products?.length
+        ? `<tr><td colspan="2" class="empty" style="padding:16px;color:var(--text3);">No sales${subtitle ? ' in ' + subtitle : ' yet'}</td></tr>`
+        : products.map((p, i) => `
+            <tr>
+              <td>
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <span style="width:20px;height:20px;border-radius:50%;background:${i === 0 ? '#fbbf24' : i === 1 ? '#94a3b8' : i === 2 ? '#cd7c2f' : 'var(--accent-light)'};color:${i < 3 ? '#fff' : 'var(--accent)'};font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">${i + 1}</span>
+                  ${p.product_name}
+                </span>
+              </td>
+              <td><span class="badge badge-green">${p.units_sold} units</span></td>
+            </tr>`).join('');
+    }
+  </script>
+</body>
+
+</html>
